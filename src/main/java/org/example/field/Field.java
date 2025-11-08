@@ -120,6 +120,14 @@ public class Field implements Iterable<Pouch> {
         if (size.moreX(position.getX() + 1) || size.moreY(position.getY() + 1) || position.moreX(0) || position.moreY(0)) throw new IllegalArgumentException(position + " >= " + size);
     }
 
+    public int size(int id) {
+        return pouch.get(id).size();
+    }
+
+    public int size() {
+        return pouch.size();
+    }
+
     @Override
     public Iterator<Pouch> iterator() {
         return new PouchIterator(pouch);

@@ -14,12 +14,15 @@ public class Chip {
 
     private final List<Connection> connections = new ArrayList<>();
 
-
     public Chip(int id, Connection... connections) {
         this.id = id;
 
         for (Connection connection : connections) addConnection(connection);
+    }
 
+    public Chip(Chip chip) {
+        this.id = chip.id;
+        for (Connection connection : chip.connections) this.connections.add(new Connection(connection));
     }
 
     public void addConnection(Connection connection) {

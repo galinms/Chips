@@ -17,8 +17,12 @@ import java.util.Arrays;
 
 public class Core {
 
-    public final FieldManager manager = new FieldManager(new Field(new Vector2I(2, 1)));
+    public static final Core core = new Core();
+
+    public FieldManager manager;
     public SelectField select;
+
+    public final MouseInfo mouseInfo = new MouseInfo();
 
     private final DisplayMode mode = new DisplayMode(960, 960);
 
@@ -33,6 +37,8 @@ public class Core {
         GL11.glOrtho(0D, mode.getWidth(), mode.getHeight(), 0D, -1D, 1D);
         GL11.glMatrixMode(5888);
 
+        manager = new FieldManager(new Field(new Vector2I(2, 2)));
+
         select = new SelectField(Arrays.asList(
                 new Chip(0, new Connection(Side.left, Side.up)),
                 new Chip(0, new Connection(Side.left, Side.down)),
@@ -44,45 +50,24 @@ public class Core {
 
     }
 
-    int x = 0, y = 0;
-
     public void start() {
         while (!Display.isCloseRequested()) {
             GL11.glClear(16640);
 
-            x += Mouse.getDX();
-            y -= Mouse.getDY();
+            mouseInfo.update();
 
             manager.update();
             manager.draw();
 
             select.draw();
 
-            if (Mouse.next() && Mouse.getEventButtonState()) {
-                Field field = manager.getCurrentFiled();
-                for (Pouch pouch : field) {
-                    if (pouch.position.more(x, y) && new Vector2I(pouch.position).add(Pouch.width, Pouch.height).less(x, y)) {
-                        a(field, pouch, pouch.id.getX(), pouch.id.getY());
-                        break;
-                    }
-                }
-            }
+            mouseInfo.last();
 
             Display.update();
             Display.sync(60);
         }
 
         Display.destroy();
-    }
-
-    private void a(Field field, Pouch pouch, int i, int i2) {
-        Chip chip = new Chip(0);
-
-        if (Mouse.getEventButton() == 0) chip.addConnection(new Connection(Side.left, Side.right));
-        else chip.addConnection(new Connection(Side.left, Side.up));
-
-        if (pouch.chip == null) field.setChip(new Vector2I(i, i2), chip);
-        else field.setChip(new Vector2I(i, i2), null);
     }
 
 }

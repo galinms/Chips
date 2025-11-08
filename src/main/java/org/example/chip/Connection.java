@@ -12,6 +12,10 @@ public class Connection {
         this.side2 = side2;
     }
 
+    public Connection(Connection connection) {
+        this(connection.side1, connection.side2);
+    }
+
     public boolean isConnected(Side side1, Side side2) {
         return (side1 == this.side1 && side2 == this.side2) || (side1 == this.side2 && side2 == this.side1);
     }
