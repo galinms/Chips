@@ -1,8 +1,9 @@
 package org.example;
 
-import com.yellog.vector.vector2.Vector2I;
-import org.example.field.Field;
-import org.example.field.Pouch;
+import com.yellog.point.point2.Point2I;
+import org.example.chip.Chip;
+import org.example.field.field.Field;
+import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,14 +12,20 @@ public class FieldManager {
 
     private final List<Field> fields = new ArrayList<>();
 
+    private final Point2I position = Point2I.point0();
+
     private int fieldsSize = 1;
     private int currentField = 0;
     private int nextField = -1;
 
     public FieldManager(Field field0) {
-        this.fields.add(field0);
+        addField(field0);
         Core.core.mouseInfo.addFirstTickListener(0, this::mouseUpdate0);
-        Core.core.mouseInfo.addFirstTickListener(1, this::mouseUpdate1);
+    }
+
+    public FieldManager(Field field, Point2I position) {
+        this(field);
+        this.position.set(position);
     }
 
     public Field getFiled(int number) {
@@ -28,6 +35,7 @@ public class FieldManager {
 
     public void addField(Field field) {
         this.fields.add(field);
+        field.setManager(this);
         updateFiledSize();
     }
 
@@ -59,43 +67,27 @@ public class FieldManager {
         currentField = nextField;
     }
 
-
     public void update() {
         checkNextFiled();
     }
 
-    private boolean checkMousePosition() {
-        Field field = getCurrentFiled();
-
-        Vector2I pos = Core.core.mouseInfo.position;
-        Vector2I p1 = new Vector2I(field.getPouch(new Vector2I(0, 0)).position);
-        Vector2I p2 = new Vector2I(field.getPouch(new Vector2I(field.size(0) - 1, field.size()-1)).position).add(Pouch.width, Pouch.height);
-
-        return pos.moreX(p1) || pos.moreY(p1) || pos.lessX(p2) || pos.lessY(p2);
-    }
-
-    private Vector2I getPouchClickedId() {
-        Field field = getCurrentFiled();
-
-        Vector2I pos = Core.core.mouseInfo.position;
-        Vector2I p1 = new Vector2I(field.getPouch(new Vector2I(0, 0)).position);
-
-        return new Vector2I((pos.getX() - p1.getX()) / (Pouch.width + Pouch.offset), (pos.getY() - p1.getY()) / (Pouch.height + Pouch.offset));
+    public Point2I getPosition() {
+        return position;
     }
 
     private void mouseUpdate0() {
-        if (checkMousePosition()) return;
-        getCurrentFiled().setChip(getPouchClickedId(), Core.core.select.getSelectedChip());
+        getCurrentFiled().mouseUpdate();
     }
 
-    private void mouseUpdate1() {
-        if (checkMousePosition()) return;
-        getCurrentFiled().setChip(getPouchClickedId(), null);
-
+    public boolean dropChip(Chip chip) {
+        return getCurrentFiled().dropChip(chip);
     }
 
     public void draw() {
+        GL11.glPushMatrix();
+        GL11.glTranslated(position.getX(), position.getY(), 0);
         getCurrentFiled().draw();
+        GL11.glPopMatrix();
     }
 
 }

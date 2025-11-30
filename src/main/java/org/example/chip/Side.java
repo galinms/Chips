@@ -1,15 +1,15 @@
 package org.example.chip;
 
-import com.yellog.vector.vector2.Vector2I;
+import com.yellog.point.point2.Point2I;
 
 public enum Side {
 
     left(-1, 0), right(1, 0), up(0, -1), down(0, 1);
 
-    public final Vector2I d;
+    public final Point2I d;
 
     Side(int dx, int dy) {
-        d = new Vector2I(dx, dy);
+        d = new Point2I(dx, dy);
     }
 
     public Side reverse() {

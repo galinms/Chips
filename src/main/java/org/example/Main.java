@@ -5,6 +5,6 @@ import org.lwjgl.LWJGLException;
 public class Main {
     public static void main(String[] args) throws LWJGLException {
         Core.core.load();
-        Core.core.start();
+        Core.core.run();
     }
 }

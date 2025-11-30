@@ -1,6 +1,6 @@
 package org.example;
 
-import com.yellog.vector.vector2.Vector2I;
+import com.yellog.point.point2.Point2I;
 import org.lwjgl.input.Mouse;
 
 import java.util.ArrayList;
@@ -12,7 +12,7 @@ public final class MouseInfo {
         for (int i = 0; i < 2; i++) buttons.add(new Button(i));
     }
 
-    public final Vector2I position = new Vector2I(0, 0);
+    public final Point2I position = new Point2I(0, 0);
     public int scroll = 0;
 
     private final List<Button> buttons = new ArrayList<>();
