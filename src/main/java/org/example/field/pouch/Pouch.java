@@ -1,7 +1,8 @@
-package org.example.field;
+package org.example.field.pouch;
 
 import com.yellog.point.point2.Point2I;
 import org.example.chip.Chip;
+import org.example.chip.Connection;
 import org.lwjgl.opengl.GL11;
 
 public class Pouch {
@@ -11,9 +12,13 @@ public class Pouch {
     public final Point2I id = new Point2I(0, 0);
     public final Point2I position = new Point2I(0, 0);
 
+    private final EnergyPoint[][] points = new EnergyPoint[3][3];
+
     private Chip chip = null;
 
     public Mode mode = Mode.wire;
+
+    public boolean canUp = true;
 
     public Pouch(Point2I id, Point2I position) {
         this.id.set(id);
@@ -26,13 +31,48 @@ public class Pouch {
         this.setChip(chip);
     }
 
+    public void setPoints(Pouch leftPouch, Pouch upPouch) {
+        for (int y = 0; y < 3; y++) for (int x = 0; x < 3; x++) {
+            if (id.getX() != 0 && x == 0) points[y][0] = leftPouch.points[y][2];
+            else if (id.getY() != 0 && y == 0) points[0][x] = upPouch.points[2][x];
+            else {
+                points[y][x] = new EnergyPoint(PointPosition.getPosition(new Point2I(x, y)));
+            }
+        }
+    }
+
     public Chip getChip() {
         return chip;
     }
 
     public void setChip(Chip chip) {
+        if (chip == null) {
+            if (points[0][0] != null) for (Connection connection : this.chip.getConnections()) {
+                connection.point1.removeConnection(connection);
+                connection.point2.removeConnection(connection);
+                connection.point1 = null;
+                connection.point2 = null;
+            }
+            this.chip = null;
+            return;
+        }
         this.chip = chip;
-        if (chip != null) chip.setLast(this);
+        chip.setLast(this);
+
+        if (points[0][0] == null) return;
+
+        for (Connection connection : chip.getConnections()) {
+            EnergyPoint point1 = getPoint(connection.pointPosition1);
+            EnergyPoint point2 = getPoint(connection.pointPosition2);
+            point1.addConnection(connection);
+            point2.addConnection(connection);
+            connection.point1 = point1;
+            connection.point2 = point2;
+        }
+    }
+
+    public EnergyPoint getPoint(PointPosition position) {
+        return points[position.point.getY() + 1][position.point.getX() + 1];
     }
 
     public void draw() {

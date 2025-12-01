@@ -3,14 +3,16 @@ package org.example;
 import com.yellog.point.point2.Point2I;
 import org.example.chip.Chip;
 import org.example.chip.Connection;
-import org.example.chip.Side;
 import org.example.field.field.Field;
-import org.example.field.Pouch;
+import org.example.field.field.FieldManager;
+import org.example.field.pouch.Pouch;
 import org.example.field.field.InfField;
 import org.lwjgl.LWJGLException;
 import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.DisplayMode;
 import org.lwjgl.opengl.GL11;
+
+import static org.example.field.pouch.PointPosition.*;
 
 public class Core {
 
@@ -52,16 +54,33 @@ public class Core {
 
         manager = new FieldManager(new Field(new Point2I(4, 4)), new Point2I(10, 10));
 
-        manager.getCurrentFiled().setInput(new Point2I(0, 3), Side.left);
+        manager.getCurrentFiled().setInput(new Point2I(0, 3), left);
+        manager.getCurrentFiled().setOutput(new Point2I(3, 0), up);
 
-        select = new FieldManager(new InfField(
-                new Chip(new Connection(Side.left, Side.up)),
-                new Chip(new Connection(Side.left, Side.down)),
-                new Chip(new Connection(Side.right, Side.down)),
-                new Chip(new Connection(Side.right, Side.up)),
-                new Chip(new Connection(Side.left, Side.right)),
-                new Chip(new Connection(Side.up, Side.down))
-        ), new Point2I(10, 240));
+        select = new FieldManager(new InfField(new Chip[]{
+                new Chip(new Connection(left, up)),
+                new Chip(new Connection(left, down)),
+                new Chip(new Connection(right, down)),
+                new Chip(new Connection(right, up)),
+                new Chip(new Connection(left, right)),
+                new Chip(new Connection(up, down))
+        }, new Chip[] {
+                new Chip(new Connection(lu, right)),
+                new Chip(new Connection(lu, rd)),
+                new Chip(new Connection(lu, down), new Connection(down, ru)),
+                new Chip(new Connection(ld, up)),
+                new Chip(new Connection(ld, ru)),
+                new Chip(new Connection(ld, right))
+        }, new Chip[] {
+                new Chip(new Connection(ru, left)),
+                new Chip(new Connection(ru, ld)),
+                new Chip(new Connection(ru, down)),
+                new Chip(new Connection(rd, left)),
+                new Chip(new Connection(rd, lu)),
+                new Chip(new Connection(rd, up))
+        }), new Point2I(10, 240));
+
+        select.getCurrentFiled().getPouch(new Point2I(0, 0)).canUp = false;
     }
 
     public void run() {

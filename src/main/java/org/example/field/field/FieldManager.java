@@ -1,8 +1,8 @@
-package org.example;
+package org.example.field.field;
 
 import com.yellog.point.point2.Point2I;
+import org.example.Core;
 import org.example.chip.Chip;
-import org.example.field.field.Field;
 import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;

@@ -2,11 +2,11 @@ package org.example.field.field;
 
 import com.yellog.point.point2.Point2I;
 import org.example.Core;
-import org.example.FieldManager;
 import org.example.chip.Chip;
 import org.example.chip.Connection;
-import org.example.chip.Side;
-import org.example.field.Pouch;
+import org.example.field.pouch.EnergyPoint;
+import org.example.field.pouch.PointPosition;
+import org.example.field.pouch.Pouch;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -18,10 +18,10 @@ public class Field implements Iterable<Pouch> {
 
     protected final List<List<Pouch>> pouch;
 
-    private final Point2I input = new Point2I(0, 0);
-    private Side inputSide;
-    private final Point2I output = new Point2I(0, 0);
-    private Side outputSide;
+    private EnergyPoint input;
+    private EnergyPoint output;
+    private final Point2I inputPosition = Point2I.point0();
+    private final Point2I outputPosition = Point2I.point0();
 
     private FieldManager manager = null;
 
@@ -30,39 +30,51 @@ public class Field implements Iterable<Pouch> {
 
         pouch = new ArrayList<>();
 
-        for (int y = 0; y < size.getY(); y++) {
-            List<Pouch> p = new ArrayList<>();
-            for (int x = 0; x < size.getX(); x++) p.add(new Pouch(new Point2I(x, y), new Point2I(x * (Pouch.width + Pouch.offset), y * (Pouch.height + Pouch.offset))));
-            pouch.add(p);
-        }
+        setPouch();
 
-        setInput0(new Point2I(0, size.getY()/2), Side.left);
-        setOutput0(new Point2I(size.getX()/2, 0), Side.up);
+        setInput0(new Point2I(0, size.getY()/2), PointPosition.left);
+        setOutput0(new Point2I(size.getX()/2, 0), PointPosition.up);
     }
 
-    public Field(Chip... chips) {
-        this.size = new Point2I(chips.length, 1);
+    public Field(Chip[]... chips) {
+        this.size = new Point2I(chips[0].length, chips.length);
 
         pouch = new ArrayList<>();
 
-        List<Pouch> p = new ArrayList<>();
-        for (int x = 0; x < size.getX(); x++) p.add(new Pouch(new Point2I(x, 0), new Point2I(x * (Pouch.width + Pouch.offset), 0), chips[x]));
-        pouch.add(p);
+        for (int y = 0; y < size.getY(); y++) {
+            List<Pouch> p = new ArrayList<>();
+            for (int x = 0; x < size.getX(); x++) p.add(new Pouch(new Point2I(x, y), new Point2I(x * (Pouch.width + Pouch.offset), y * (Pouch.height + Pouch.offset)), chips[y][x]));
+            pouch.add(p);
+        }
 
     }
 
-    public void setManager(FieldManager manager) {
+    protected void setPouch() {
+        for (int y = 0; y < size.getY(); y++) {
+            List<Pouch> subList = new ArrayList<>();
+            for (int x = 0; x < size.getX(); x++) {
+                Pouch p = new Pouch(new Point2I(x, y), new Point2I(x * (Pouch.width + Pouch.offset), y * (Pouch.height + Pouch.offset)));
+                subList.add(p);
+                if (x != 0 && y != 0) p.setPoints(subList.get(x-1), pouch.get(y-1).get(x));
+                else if (x != 0) p.setPoints(subList.get(x-1), null);
+                else if (y != 0) p.setPoints(null, pouch.get(y-1).get(x));
+                else p.setPoints(null, null);
+            }
+            pouch.add(subList);
+        }
+    }
+
+    protected void setManager(FieldManager manager) {
         if (this.manager != null) return;
         this.manager = manager;
     }
 
-    private Point2I getPosition() {
+    protected Point2I getPosition() {
         if (manager == null) return Point2I.point0();
         return manager.getPosition();
     }
 
     protected Point2I getPouchMouseId() {
-
         Point2I pos = Core.core.mouseInfo.position;
         Point2I p1 = new Point2I(getPouch(new Point2I(0, 0)).position).add(getPosition());
 
@@ -73,16 +85,17 @@ public class Field implements Iterable<Pouch> {
         if (!isMousePositionIn()) return;
 
         Pouch pouch = getPouch(getPouchMouseId());
+        if (!pouch.canUp) return;
         Chip chip = pouch.getChip();
         if (chip == null) return;
 
         chip.up();
         pouch.setChip(null);
 
-        if (inputSide == null) return;
+        if (input == null) return;
 
         resetActive();
-        updateFiled(input, inputSide);
+        updateField(input);
 
     }
 
@@ -101,26 +114,20 @@ public class Field implements Iterable<Pouch> {
         return pos.lessA(p1) && pos.moreA(p2);
     }
 
-    private void updateFiled(Point2I position, Side side) {
-        if (position.moreX(0) || position.moreY(0) || position.lessX(size.getX() - 1) || position.lessY(size.getY() - 1)) return;
-        Pouch pouch = getPouch(position);
-        Chip chip = pouch.getChip();
-        if (chip == null) return;
+    private void updateField(EnergyPoint point) {
+        updateField(point, null);
+    }
 
-        for (Connection connection : chip.getConnections()) {
-            if (connection.isContains(side)) {
-                connection.isActive = true;
-                updateFiled(new Point2I(position).add(connection.getOther(side).d), connection.getOther(side).reverse());
-            }
+    private void updateField(EnergyPoint point, EnergyPoint last) {
+        for (Connection connection : point.getConnections()) {
+            connection.isActive = true;
+            EnergyPoint ep = connection.getOtherPoint(point);
+            if (ep != last) updateField(ep, point);
         }
     }
 
     private void updateOutput() {
-        Pouch pouch = getPouch(output);
-        Chip chip = pouch.getChip();
-        if (chip == null) return;
-
-        for (Connection connection : chip.getConnections()) if (connection.isContains(outputSide) && connection.isActive) {
+        for (Connection connection : output.getConnections()) if (connection.isActive) {
             System.out.println(1);
             break;
         }
@@ -142,9 +149,9 @@ public class Field implements Iterable<Pouch> {
 
         resetActive();
 
-        if (inputSide == null) return true;
+        if (input == null) return true;
 
-        updateFiled(input, inputSide);
+        updateField(input);
         updateOutput();
         return true;
     }
@@ -158,37 +165,39 @@ public class Field implements Iterable<Pouch> {
         for (Pouch pouch : this) pouch.draw();
     }
 
-    private void setInput0(Point2I position, Side side) {
-        input.set(position);
-        getPouch(input).mode = Pouch.Mode.input;
-        inputSide = side;
+    private void setInput0(Point2I position, PointPosition pointPosition) {
+        Pouch pouch = getPouch(position);
+        pouch.mode = Pouch.Mode.input;
+        input = pouch.getPoint(pointPosition);
+        inputPosition.set(position);
     }
 
-    private void setOutput0(Point2I position, Side side) {
-        output.set(position);
-        getPouch(output).mode = Pouch.Mode.output;
-        outputSide = side;
+    private void setOutput0(Point2I position, PointPosition pointPosition) {
+        Pouch pouch = getPouch(position);
+        pouch.mode = Pouch.Mode.output;
+        output = pouch.getPoint(pointPosition);
+        outputPosition.set(position);
     }
 
-    public void setInput(Point2I position, Side side) {
-        if (input.equals(position)) return;
+    public void setInput(Point2I position, PointPosition pointPosition) {
+        if (inputPosition.equals(position)) return;
         checkPosition(position);
-        getPouch(input).mode = Pouch.Mode.wire;
-        setInput0(position, side);
+        getPouch(inputPosition).mode = Pouch.Mode.wire;
+        setInput0(position, pointPosition);
     }
 
-    public void setOutput(Point2I position, Side side) {
-        if (output.equals(position)) return;
+    public void setOutput(Point2I position, PointPosition pointPosition) {
+        if (outputPosition.equals(position)) return;
         checkPosition(position);
-        getPouch(output).mode = Pouch.Mode.wire;
-        setOutput0(position, side);
+        getPouch(outputPosition).mode = Pouch.Mode.wire;
+        setOutput0(position, pointPosition);
     }
 
-    private void checkPosition(Point2I position) {
+    protected void checkPosition(Point2I position) {
         if (!isPositionLegal(position)) throw new IllegalArgumentException(position + " >= " + size);
     }
 
-    public boolean isPositionLegal(Point2I position) {
+    protected boolean isPositionLegal(Point2I position) {
         return size.lessX(position.getX()) && size.lessY(position.getY()) && position.lessX(-1) && position.lessY(-1);
     }
 

@@ -1,32 +1,48 @@
 package org.example.chip;
 
+import org.example.field.pouch.EnergyPoint;
+import org.example.field.pouch.PointPosition;
+
 public class Connection {
 
-    public Side side1;
-    public Side side2;
+    public PointPosition pointPosition1;
+    public PointPosition pointPosition2;
+
+    public EnergyPoint point1;
+    public EnergyPoint point2;
 
     public boolean isActive = false;
 
-    public Connection(Side side1, Side side2) {
-        this.side1 = side1;
-        this.side2 = side2;
+    public Connection(PointPosition pointPosition1, PointPosition pointPosition2) {
+        this.pointPosition1 = pointPosition1;
+        this.pointPosition2 = pointPosition2;
     }
 
     public Connection(Connection connection) {
-        this(connection.side1, connection.side2);
+        this(connection.pointPosition1, connection.pointPosition2);
     }
 
-    public boolean isConnected(Side side1, Side side2) {
-        return (side1 == this.side1 && side2 == this.side2) || (side1 == this.side2 && side2 == this.side1);
+    public boolean isConnected(PointPosition pointPosition1, PointPosition pointPosition2) {
+        return (pointPosition1 == this.pointPosition1 && pointPosition2 == this.pointPosition2) || (pointPosition1 == this.pointPosition2 && pointPosition2 == this.pointPosition1);
     }
 
-    public boolean isContains(Side side) {
-        return side == side1 || side == side2;
+    public boolean isConnect(PointPosition pointPosition) {
+        return pointPosition == pointPosition1 || pointPosition == pointPosition2;
     }
 
-    public Side getOther(Side side) {
-        if (side == side1) return side2;
-        return side1;
+    public PointPosition getOther(PointPosition pointPosition) {
+        if (pointPosition == pointPosition1) return pointPosition2;
+        return pointPosition1;
+    }
+
+    public EnergyPoint getPoint(PointPosition position) {
+        if (pointPosition1.equals(position)) return point1;
+        return point2;
+    }
+
+    public EnergyPoint getOtherPoint(EnergyPoint point) {
+        if (point1 == (point)) return point2;
+        return point1;
     }
 
 }

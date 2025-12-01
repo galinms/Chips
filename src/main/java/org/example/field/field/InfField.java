@@ -1,11 +1,15 @@
 package org.example.field.field;
 
+import com.yellog.point.point2.Point2I;
 import org.example.chip.Chip;
-import org.example.field.Pouch;
+import org.example.field.pouch.Pouch;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class InfField extends Field {
 
-    public InfField(Chip... chips) {
+    public InfField(Chip[]... chips) {
         super(chips);
     }
 
@@ -13,11 +17,21 @@ public class InfField extends Field {
         if (!isMousePositionIn()) return;
 
         Pouch pouch = getPouch(getPouchMouseId());
+        if (!pouch.canUp) return;
         Chip chip = pouch.getChip();
         if (chip == null) return;
 
         chip.up();
         pouch.setChip(new Chip(chip));
+    }
+
+    @Override
+    protected void setPouch() {
+        for (int y = 0; y < size.getY(); y++) {
+            List<Pouch> subList = new ArrayList<>();
+            for (int x = 0; x < size.getX(); x++) subList.add(new Pouch(new Point2I(x, y), new Point2I(x * (Pouch.width + Pouch.offset), y * (Pouch.height + Pouch.offset))));
+            pouch.add(subList);
+        }
     }
 
     @Override

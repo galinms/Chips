@@ -2,7 +2,7 @@ package org.example.chip;
 
 import com.yellog.point.point2.Point2I;
 import org.example.Core;
-import org.example.field.Pouch;
+import org.example.field.pouch.Pouch;
 import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
@@ -65,7 +65,7 @@ public class Chip {
 
             if (connection.isActive) GL11.glColor3d(0.7, 0.2, 0.4);
 
-            Point2I s1 = connection.side1.d, s2 = connection.side2.d;
+            Point2I s1 = connection.pointPosition1.point, s2 = connection.pointPosition2.point;
 
             GL11.glVertex2i(w + s1.getX() * w, h + s1.getY() * h);
             GL11.glVertex2i(w + s2.getX() * w, h + s2.getY() * h);
