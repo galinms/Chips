@@ -1,8 +1,9 @@
-package org.example.field.field;
+package org.example.game.field.field;
 
 import com.yellog.point.point2.Point2I;
-import org.example.Core;
-import org.example.chip.Chip;
+import org.example.game.Core;
+import org.example.EGL;
+import org.example.game.chip.Chip;
 import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
@@ -85,7 +86,7 @@ public class FieldManager {
 
     public void draw() {
         GL11.glPushMatrix();
-        GL11.glTranslated(position.getX(), position.getY(), 0);
+        EGL.glTranslated(position);
         getCurrentFiled().draw();
         GL11.glPopMatrix();
     }

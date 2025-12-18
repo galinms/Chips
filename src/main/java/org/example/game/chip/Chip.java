@@ -1,16 +1,21 @@
-package org.example.chip;
+package org.example.game.chip;
 
 import com.yellog.point.point2.Point2I;
-import org.example.Core;
-import org.example.field.pouch.Pouch;
+import org.example.game.Core;
+import org.example.EGL;
+import org.example.Texture;
+import org.example.game.chip.connection.Connection;
+import org.example.game.field.pouch.Pouch;
 import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class Chip {
 
-    private final List<Connection> connections = new ArrayList<>();
+    protected final List<Connection> connections = new ArrayList<>();
 
     private Pouch last = null;
 
@@ -45,10 +50,9 @@ public class Chip {
         this.last = last;
     }
 
-    private boolean isUp = false;
+    protected boolean isUp = false;
 
-    private static final int w = Pouch.width/2, h = Pouch.height/2;
-    private static final Point2I mouse = Core.core.mouseInfo.position;
+    public static final int w = Pouch.width / 2, h = Pouch.height / 2;
 
     public void draw() {
         if (isUp && !Core.core.mouseInfo.isButtonPress(0)) {
@@ -56,31 +60,35 @@ public class Chip {
             return;
         }
 
+        Point2I mouse = new Point2I(Core.core.mouseInfo.position);
+
         GL11.glPushMatrix();
-        if (isUp) GL11.glTranslated(mouse.getX() - Pouch.width/2d, mouse.getY() - Pouch.height/2d, 0);
+        if (isUp) EGL.glTranslated(mouse.sub(w, h));
 
-        GL11.glBegin(1);
+        textures.draw();
 
-        for (Connection connection : connections) {
+        for (Connection connection : connections) connection.draw();
 
-            if (connection.isActive) GL11.glColor3d(0.7, 0.2, 0.4);
-
-            Point2I s1 = connection.pointPosition1.point, s2 = connection.pointPosition2.point;
-
-            GL11.glVertex2i(w + s1.getX() * w, h + s1.getY() * h);
-            GL11.glVertex2i(w + s2.getX() * w, h + s2.getY() * h);
-
-            if (connection.isActive) GL11.glColor3d(1, 1, 1);
-        }
-
-        GL11.glEnd();
         GL11.glPopMatrix();
+    }
+
+    public Set<Chip> continueUpdate() {
+        return new HashSet<>();
+    }
+
+    @Override
+    public int hashCode() {
+        return connections.hashCode();
+    }
+
+    public static final Texture textures = new Texture("textures/chips", "chip.png");
+
+    static {
+        textures.baseRegion.size().set(50, 50);
     }
 
     @Override
     public String toString() {
-        return "Chip{" +
-                ", connections=" + connections +
-                '}';
+        return "Chip{connections=" + connections + '}';
     }
 }

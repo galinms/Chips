@@ -1,8 +1,9 @@
-package org.example.field.field;
+package org.example.game.field.field;
 
 import com.yellog.point.point2.Point2I;
-import org.example.chip.Chip;
-import org.example.field.pouch.Pouch;
+import org.example.game.chip.Chip;
+import org.example.game.chip.Factory;
+import org.example.game.field.pouch.Pouch;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +23,7 @@ public class InfField extends Field {
         if (chip == null) return;
 
         chip.up();
-        pouch.setChip(new Chip(chip));
+        pouch.setChip(Factory.copyChip(chip));
     }
 
     @Override
@@ -36,6 +37,6 @@ public class InfField extends Field {
 
     @Override
     public boolean dropChip(Chip chip) {
-        return true;
+        return isMousePositionIn();
     }
 }

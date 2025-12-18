@@ -1,16 +1,15 @@
-package org.example.field.field;
+package org.example.game.field.field;
 
 import com.yellog.point.point2.Point2I;
-import org.example.Core;
-import org.example.chip.Chip;
-import org.example.chip.Connection;
-import org.example.field.pouch.EnergyPoint;
-import org.example.field.pouch.PointPosition;
-import org.example.field.pouch.Pouch;
+import org.example.game.Core;
+import org.example.game.chip.Chip;
+import org.example.game.chip.LogicChip;
+import org.example.game.chip.connection.Connection;
+import org.example.game.field.pouch.EnergyPoint;
+import org.example.game.field.pouch.PointPosition;
+import org.example.game.field.pouch.Pouch;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 
 public class Field implements Iterable<Pouch> {
 
@@ -20,8 +19,8 @@ public class Field implements Iterable<Pouch> {
 
     private EnergyPoint input;
     private EnergyPoint output;
-    private final Point2I inputPosition = Point2I.point0();
-    private final Point2I outputPosition = Point2I.point0();
+
+    private final Set<Chip> forcedUpdateChips = new HashSet<>();
 
     private FieldManager manager = null;
 
@@ -84,18 +83,18 @@ public class Field implements Iterable<Pouch> {
     public void mouseUpdate() {
         if (!isMousePositionIn()) return;
 
-        Pouch pouch = getPouch(getPouchMouseId());
+        Point2I position = getPouchMouseId();
+        Pouch pouch = getPouch(position);
         if (!pouch.canUp) return;
         Chip chip = pouch.getChip();
         if (chip == null) return;
 
         chip.up();
-        pouch.setChip(null);
+        setChip(position, null);
 
         if (input == null) return;
 
-        resetActive();
-        updateField(input);
+        updateField();
 
     }
 
@@ -114,27 +113,36 @@ public class Field implements Iterable<Pouch> {
         return pos.lessA(p1) && pos.moreA(p2);
     }
 
-    private void updateField(EnergyPoint point) {
-        updateField(point, null);
+    public void updateField() {
+        resetActive();
+        updateChips(input.update());
+        Set<Chip> chips = new HashSet<>();
+        for (Chip chip : forcedUpdateChips) chips.addAll(chip.continueUpdate());
+        updateChips(chips);
     }
 
-    private void updateField(EnergyPoint point, EnergyPoint last) {
+    private void updateChips(Set<Chip> list) {
+        if (list == null || list.isEmpty()) return;
+        for (Chip chip : list) updateChips(chip.continueUpdate());
+    }
+
+    private void updateField(EnergyPoint point) {
+        if (point.mode == EnergyPoint.Mode.enable) return;
+        if (point.mode == EnergyPoint.Mode.disable) point.mode = EnergyPoint.Mode.enable;
         for (Connection connection : point.getConnections()) {
             connection.isActive = true;
             EnergyPoint ep = connection.getOtherPoint(point);
-            if (ep != last) updateField(ep, point);
+            updateField(ep);
         }
     }
 
     private void updateOutput() {
-        for (Connection connection : output.getConnections()) if (connection.isActive) {
-            System.out.println(1);
-            break;
-        }
+        if (output.mode == EnergyPoint.Mode.enable) System.out.println("win");
     }
 
     private void resetActive() {
         for (Pouch pouch : this) {
+            pouch.resetPoints();
             Chip chip = pouch.getChip();
             if (chip == null) continue;
             for (Connection connection : chip.getConnections()) connection.isActive = false;
@@ -145,13 +153,14 @@ public class Field implements Iterable<Pouch> {
         checkPosition(position);
         Pouch p = getPouch(position);
         if (p.getChip() != null && chip != null) return false;
+
+        if (chip == null && p.getChip() instanceof LogicChip lc && lc.isForcedUpdate()) forcedUpdateChips.remove(lc);
+        else if (chip instanceof LogicChip lc && lc.isForcedUpdate()) forcedUpdateChips.add(lc);
+
         p.setChip(chip);
-
-        resetActive();
-
         if (input == null) return true;
 
-        updateField(input);
+        updateField();
         updateOutput();
         return true;
     }
@@ -167,29 +176,23 @@ public class Field implements Iterable<Pouch> {
 
     private void setInput0(Point2I position, PointPosition pointPosition) {
         Pouch pouch = getPouch(position);
-        pouch.mode = Pouch.Mode.input;
         input = pouch.getPoint(pointPosition);
-        inputPosition.set(position);
+        input.mode = EnergyPoint.Mode.alwaysEnable;
     }
 
     private void setOutput0(Point2I position, PointPosition pointPosition) {
         Pouch pouch = getPouch(position);
-        pouch.mode = Pouch.Mode.output;
         output = pouch.getPoint(pointPosition);
-        outputPosition.set(position);
     }
 
     public void setInput(Point2I position, PointPosition pointPosition) {
-        if (inputPosition.equals(position)) return;
         checkPosition(position);
-        getPouch(inputPosition).mode = Pouch.Mode.wire;
+        input.mode = EnergyPoint.Mode.disable;
         setInput0(position, pointPosition);
     }
 
     public void setOutput(Point2I position, PointPosition pointPosition) {
-        if (outputPosition.equals(position)) return;
         checkPosition(position);
-        getPouch(outputPosition).mode = Pouch.Mode.wire;
         setOutput0(position, pointPosition);
     }
 

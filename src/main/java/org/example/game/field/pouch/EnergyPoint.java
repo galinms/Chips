@@ -1,12 +1,17 @@
-package org.example.field.pouch;
+package org.example.game.field.pouch;
 
-import org.example.chip.Connection;
+import org.example.game.chip.Chip;
+import org.example.game.chip.connection.Connection;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class EnergyPoint {
+
+    public Mode mode = Mode.disable;
 
     private final List<Connection> connections = new ArrayList<>();
 
@@ -32,10 +37,22 @@ public class EnergyPoint {
         return new ArrayList<>(connections);
     }
 
-
-
     @Override
     public String toString() {
         return "{" + connections.stream().map(e -> "connect, ").collect(Collectors.joining()) + "}";
     }
+
+    public Set<Chip> update() {
+        if (mode == Mode.enable) return new HashSet<>();
+        if (mode == Mode.disable) mode = Mode.enable;
+        Set<Chip> list = new HashSet<>();
+        for (Connection c : connections) list.addAll(c.update(this));
+        return list;
+    }
+
+
+    public enum Mode {
+        enable, disable, alwaysEnable
+    }
+
 }
