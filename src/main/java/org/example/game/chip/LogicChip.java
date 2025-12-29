@@ -6,6 +6,7 @@ import org.example.EGL;
 import org.example.Texture;
 import org.example.game.chip.connection.Connection;
 import org.example.game.chip.connection.LogicConnection;
+import org.example.game.field.pouch.EnergyPoint;
 import org.example.game.field.pouch.PointPosition;
 import org.lwjgl.opengl.GL11;
 
@@ -15,25 +16,39 @@ import java.util.Set;
 
 public class LogicChip extends Chip {
 
-    private final Connection output;
+    public final Connection output;
 
     public final Mode mode;
 
     public LogicChip(List<PointPosition> inputs, PointPosition output, Mode mode) {
         if (inputs.size() != mode.inputs) throw new IllegalArgumentException("inputs count != mode inputs count");
         for (PointPosition pp : inputs) if (pp == output) throw new IllegalArgumentException("input cannot be output");
-        Connection connection = new LogicConnection(output);
-        this.output = connection;
+        this.output = new LogicConnection(output);
+        ((LogicConnection) this.output).mode = LogicConnection.Mode.output;
         this.mode = mode;
-        addConnection(connection);
-        for (PointPosition pp : inputs) addConnection(new LogicConnection(pp));
+        addConnection(this.output);
+        for (PointPosition pp : inputs) {
+            LogicConnection lc = new LogicConnection(pp);
+            addConnection(lc);
+            lc.mode = LogicConnection.Mode.input;
+        }
     }
 
     public LogicChip(LogicChip chip) {
         this.output = Factory.copyConnection(chip.output);
+        ((LogicConnection) this.output).mode = LogicConnection.Mode.output;
         addConnection(output);
         this.mode = chip.mode;
-        for (Connection c : chip.connections) addConnection(Factory.copyConnection(c));
+        for (Connection c : chip.connections) if (c != chip.output) {
+            Connection lc = Factory.copyConnection(c);
+            addConnection(lc);
+            ((LogicConnection) lc).mode = LogicConnection.Mode.input;
+        }
+    }
+
+    public boolean isMore1() {
+        for (Connection connection : connections) if (connection != output && connection.point1.getConnections().size() > 1) return true;
+        return false;
     }
 
     public boolean isForcedUpdate() {
@@ -47,7 +62,21 @@ public class LogicChip extends Chip {
         lc.setChip(this);
     }
 
-    public Chip update() {
+    public void update() {
+        output.isActive = condition();
+        output.point1.setMode(EnergyPoint.Mode.getMode(condition()));
+        if (output.point1.link != null) output.point1.link.update();
+    }
+
+    public void updatee() {
+        for (Connection connection : connections) if (connection != output && connection.link != null) connection.link.update();
+        System.out.println("UPEE(0): " + condition());
+        System.out.println("UPEE(1): " + output);
+        output.isActive = condition();
+        output.point1.setMode(EnergyPoint.Mode.getMode(condition()));
+    }
+
+    public Chip update2() {
         return this;
     }
 

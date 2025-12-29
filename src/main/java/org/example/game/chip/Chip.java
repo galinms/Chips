@@ -8,10 +8,7 @@ import org.example.game.chip.connection.Connection;
 import org.example.game.field.pouch.Pouch;
 import org.lwjgl.opengl.GL11;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class Chip {
 
@@ -78,7 +75,7 @@ public class Chip {
 
     @Override
     public int hashCode() {
-        return connections.hashCode();
+        return connections.stream().mapToInt(Connection::hashCode).sum();
     }
 
     public static final Texture textures = new Texture("textures/chips", "chip.png");

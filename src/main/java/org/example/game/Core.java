@@ -11,7 +11,6 @@ import org.example.game.field.field.Field;
 import org.example.game.field.field.FieldManager;
 import org.example.game.field.field.InfField;
 import org.example.game.field.pouch.Pouch;
-import org.lwjgl.LWJGLException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -19,7 +18,9 @@ import java.util.List;
 
 import static org.example.game.field.pouch.PointPosition.*;
 
-public class Core {
+public class Core implements org.example.Core {
+
+    private Core() {}
 
     public static final Core core = new Core();
 
@@ -44,12 +45,7 @@ public class Core {
         uppedChip = null;
     }
 
-    public void load() throws LWJGLException {
-        EGLHelper.settings.enableTextures2D = true;
-        EGLHelper.settings.enableBlend = true;
-        EGLHelper.settings.clearColor.set(100f, 100f, 100f);
-        EGLHelper.load();
-
+    public void load() {
         EGL.glClearColor(EGLHelper.settings.clearColor);
 
         manager = new FieldManager(new Field(new Point2I(4, 4)), new Point2I(10, 10));
@@ -86,9 +82,15 @@ public class Core {
                 new Chip(new Connection(lu, rd)),
                 new Chip(new Connection(up, rd))
         }), new Point2I(10, 240));
+        mouseInfo.addFirstTickListener(0, this::mouseUpdate);
     }
 
-    public boolean run() {
+    @Override
+    public void unload() {
+        mouseInfo.removeFirstTickListener(0, this::mouseUpdate);
+    }
+
+    public boolean update() {
 
         manager.update();
         manager.draw();
@@ -98,6 +100,11 @@ public class Core {
         if (uppedChip != null) uppedChip.draw();
 
         return true;
+    }
+
+    private void mouseUpdate() {
+        manager.mouseUpdate();
+        select.mouseUpdate();
     }
 
 }

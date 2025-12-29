@@ -9,6 +9,8 @@ import java.util.*;
 
 public class LogicConnection extends Connection {
 
+    public Mode mode;
+
     public LogicConnection(PointPosition pointPosition) {
         super(pointPosition, PointPosition.center);
     }
@@ -17,7 +19,7 @@ public class LogicConnection extends Connection {
         super(connection);
     }
 
-    private LogicChip chip;
+    public LogicChip chip;
 
     public void setChip(LogicChip chip) {
         if (this.chip != null) return;
@@ -28,12 +30,13 @@ public class LogicConnection extends Connection {
     public Set<Chip> update(EnergyPoint point) {
         if (isActive) return new HashSet<>();
         isActive = true;
-        Chip chip = this.chip.update();
-        if (chip == null) return new HashSet<>();
+        Chip chip = this.chip.update2();
+        if (chip == null || ((LogicChip) chip).isForcedUpdate()) return new HashSet<>();
         return Set.of(chip);
     }
 
     public Set<Chip> update() {
+        this.isActive = true;
         return point1.update();
     }
 
@@ -42,7 +45,12 @@ public class LogicConnection extends Connection {
         return "LogicConnection{" +
                 "pointPosition1=" + pointPosition1 +
                 ", pointPosition2=" + pointPosition2 +
-                ", hash=" + hashCode() +
+                ", mode=" + mode +
                 '}';
     }
+
+    public enum Mode {
+        input, output
+    }
+
 }

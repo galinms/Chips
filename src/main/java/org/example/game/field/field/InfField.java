@@ -22,8 +22,8 @@ public class InfField extends Field {
         Chip chip = pouch.getChip();
         if (chip == null) return;
 
-        chip.up();
-        pouch.setChip(Factory.copyChip(chip));
+        Factory.copyChip(chip).up();
+//        pouch.setChip(Factory.copyChip(chip));
     }
 
     @Override

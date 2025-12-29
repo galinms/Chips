@@ -3,6 +3,7 @@ package org.example.game.chip.connection;
 import com.yellog.point.point2.Point2I;
 import org.example.Texture;
 import org.example.game.chip.Chip;
+import org.example.game.field.field.Link;
 import org.example.game.field.pouch.EnergyPoint;
 import org.example.game.field.pouch.PointPosition;
 
@@ -19,6 +20,8 @@ public class Connection {
     public EnergyPoint point2;
 
     public boolean isActive = false;
+
+    public Link link = null;
 
     private final Texture.Region region, activeRegion;
 
@@ -193,7 +196,7 @@ public class Connection {
     }
 
     public EnergyPoint getOtherPoint(EnergyPoint point) {
-        if (point1 == (point)) return point2;
+        if (point1 == point) return point2;
         return point1;
     }
 
@@ -206,6 +209,6 @@ public class Connection {
 
     @Override
     public int hashCode() {
-        return Objects.hash(pointPosition1, pointPosition2, isActive, region, activeRegion);
+        return Objects.hash(pointPosition1, pointPosition2, region, activeRegion);
     }
 }

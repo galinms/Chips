@@ -1,7 +1,6 @@
 package org.example.game.field.field;
 
 import com.yellog.point.point2.Point2I;
-import org.example.game.Core;
 import org.example.EGL;
 import org.example.game.chip.Chip;
 import org.lwjgl.opengl.GL11;
@@ -21,7 +20,6 @@ public class FieldManager {
 
     public FieldManager(Field field0) {
         addField(field0);
-        Core.core.mouseInfo.addFirstTickListener(0, this::mouseUpdate0);
     }
 
     public FieldManager(Field field, Point2I position) {
@@ -76,7 +74,7 @@ public class FieldManager {
         return position;
     }
 
-    private void mouseUpdate0() {
+    public void mouseUpdate() {
         getCurrentFiled().mouseUpdate();
     }
 

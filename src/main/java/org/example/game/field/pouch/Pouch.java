@@ -14,7 +14,7 @@ public class Pouch {
     public final Point2I id = new Point2I(0, 0);
     public final Point2I position = new Point2I(0, 0);
 
-    private final EnergyPoint[][] points = new EnergyPoint[3][3];
+    public final EnergyPoint[][] points = new EnergyPoint[3][3];
 
     private Chip chip = null;
 
@@ -44,7 +44,10 @@ public class Pouch {
     public void resetPoints() {
         for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) {
             EnergyPoint point = points[x][y];
-            if (point.mode == EnergyPoint.Mode.enable) point.mode = EnergyPoint.Mode.disable;
+            point.link = null;
+            if (point.getMode() == EnergyPoint.Mode.enable) {
+                point.setMode(EnergyPoint.Mode.disable);
+            }
         }
     }
 
@@ -89,7 +92,7 @@ public class Pouch {
         EGL.drawTexture(Point2I.point0(), Point2I.point0(), new Point2I(50, 50), new Point2I(50, 50), texture);
 
         if (points[0][0] != null) for (int i = 0; i < 9; i++) {
-            EnergyPoint.Mode mode = points[i/3][i%3].mode;
+            EnergyPoint.Mode mode = points[i/3][i%3].getMode();
             if (mode == EnergyPoint.Mode.alwaysEnable || mode == EnergyPoint.Mode.enable) drawConnector(PointPosition.values()[i]);
         }
 
