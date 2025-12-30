@@ -1,7 +1,7 @@
 package org.example.game.chip;
 
 import com.yellog.point.point2.Point2I;
-import org.example.game.Core;
+import org.example.Main;
 import org.example.EGL;
 import org.example.Texture;
 import org.example.game.chip.connection.Connection;
@@ -15,13 +15,20 @@ public class Chip {
     protected final List<Connection> connections = new ArrayList<>();
 
     private Pouch last = null;
+    
+    private final int id;
+    private static int lastID = 0;
 
     public Chip(Connection... connections) {
         for (Connection connection : connections) addConnection(connection);
+        this.id = lastID;
+        lastID++;
     }
 
     public Chip(Chip chip) {
         for (Connection connection : chip.connections) this.connections.add(new Connection(connection));
+        this.id = lastID;
+        lastID++;
     }
 
     public void addConnection(Connection connection) {
@@ -34,13 +41,13 @@ public class Chip {
 
     public void up() {
         isUp = true;
-        Core.core.setUppedChip(this, last);
-        for (Connection connection : connections) connection.isActive = false;
+        Main.game.setUppedChip(this, last);
+        for (Connection connection : connections) connection.link = null;
     }
 
     public void down() {
         isUp = false;
-        Core.core.setUppedChip(null, last);
+        Main.game.setUppedChip(null, last);
     }
 
     public void setLast(Pouch last) {
@@ -49,18 +56,16 @@ public class Chip {
 
     protected boolean isUp = false;
 
-    public static final int w = Pouch.width / 2, h = Pouch.height / 2;
-
     public void draw() {
-        if (isUp && !Core.core.mouseInfo.isButtonPress(0)) {
+        if (isUp && !Main.game.mouseInfo.isButtonPress(0)) {
             down();
             return;
         }
 
-        Point2I mouse = new Point2I(Core.core.mouseInfo.position);
+        Point2I mouse = new Point2I(Main.game.mouseInfo.position);
 
         GL11.glPushMatrix();
-        if (isUp) EGL.glTranslated(mouse.sub(w, h));
+        if (isUp) EGL.glTranslated(mouse.sub(Pouch.width / 2, Pouch.height / 2));
 
         textures.draw();
 
@@ -75,7 +80,7 @@ public class Chip {
 
     @Override
     public int hashCode() {
-        return connections.stream().mapToInt(Connection::hashCode).sum();
+        return id;
     }
 
     public static final Texture textures = new Texture("textures/chips", "chip.png");
@@ -86,6 +91,6 @@ public class Chip {
 
     @Override
     public String toString() {
-        return "Chip{connections=" + connections + '}';
+        return "Chip{connections=" + connections + ", id=" + id + '}';
     }
 }

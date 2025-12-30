@@ -5,26 +5,18 @@ import org.lwjgl.LWJGLException;
 
 public class Main {
 
-    private static CoreManager manager;
+    public static final org.example.redactor.Core redactor = new org.example.redactor.Core();
+    public static final Core game = new Core();
+    public static final org.example.menus.main.Core mainMenu = new org.example.menus.main.Core();
 
     public static void main(String[] args) throws LWJGLException {
-        load();
-
-        manager = new CoreManager(new org.example.menus.main.Core(), Core.core);
-        manager.setCurrentCore(1);
-
-        EGLHelper.run(Main::update);
-    }
-
-    private static void load() throws LWJGLException {
         EGLHelper.settings.enableTextures2D = true;
         EGLHelper.settings.enableBlend = true;
         EGLHelper.settings.clearColor.set(100f, 100f, 100f);
+        EGLHelper.core = new CoreManager(mainMenu, game, redactor);
+        ((CoreManager) EGLHelper.core).setCurrentCore(1);
         EGLHelper.load();
-    }
-
-    private static boolean update() {
-        return manager.update();
+        EGLHelper.run();
     }
 
 }

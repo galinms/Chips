@@ -1,5 +1,6 @@
 package org.example.game;
 
+import com.yellog.Listener;
 import com.yellog.point.point2.Point2I;
 import org.example.EGL;
 import org.example.EGLHelper;
@@ -20,14 +21,10 @@ import static org.example.game.field.pouch.PointPosition.*;
 
 public class Core implements org.example.Core {
 
-    private Core() {}
-
-    public static final Core core = new Core();
-
     public FieldManager manager;
     public FieldManager select;
 
-    public MouseInfo mouseInfo = EGLHelper.mouseInfo;
+    public final MouseInfo mouseInfo = EGLHelper.mouseInfo;
 
     private Chip uppedChip = null;
 
@@ -82,12 +79,24 @@ public class Core implements org.example.Core {
                 new Chip(new Connection(lu, rd)),
                 new Chip(new Connection(up, rd))
         }), new Point2I(10, 240));
-        mouseInfo.addFirstTickListener(0, this::mouseUpdate);
+        mouseInfo.addFirstTickListener(0, mouseUpdate);
+        mouseInfo.addFirstTickListener(1, mouseUpdateRedact);
     }
+
+    final Listener mouseUpdate = () -> {
+        manager.mouseUpdate();
+        select.mouseUpdate();
+    };
+
+    final Listener mouseUpdateRedact = () -> {
+        manager.mouseUpdateRedact();
+        select.mouseUpdateRedact();
+    };
 
     @Override
     public void unload() {
-        mouseInfo.removeFirstTickListener(0, this::mouseUpdate);
+        mouseInfo.removeFirstTickListener(0, mouseUpdate);
+        mouseInfo.removeFirstTickListener(1, mouseUpdateRedact);
     }
 
     public boolean update() {
@@ -95,16 +104,12 @@ public class Core implements org.example.Core {
         manager.update();
         manager.draw();
 
+        select.update();
         select.draw();
 
         if (uppedChip != null) uppedChip.draw();
 
         return true;
-    }
-
-    private void mouseUpdate() {
-        manager.mouseUpdate();
-        select.mouseUpdate();
     }
 
 }

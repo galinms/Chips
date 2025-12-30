@@ -7,8 +7,6 @@ import org.example.game.field.field.Link;
 import org.example.game.field.pouch.EnergyPoint;
 import org.example.game.field.pouch.PointPosition;
 
-import java.util.*;
-
 import static com.yellog.Utils.xEquals;
 
 public class Connection {
@@ -18,8 +16,6 @@ public class Connection {
 
     public EnergyPoint point1;
     public EnergyPoint point2;
-
-    public boolean isActive = false;
 
     public Link link = null;
 
@@ -115,18 +111,8 @@ public class Connection {
         this.activeRegion = connection.activeRegion;
     }
 
-    public boolean isConnected(PointPosition pointPosition1, PointPosition pointPosition2) {
-        return (pointPosition1 == this.pointPosition1 && pointPosition2 == this.pointPosition2) || (pointPosition1 == this.pointPosition2 && pointPosition2 == this.pointPosition1);
-    }
-
     public void draw() {
-        Chip.textures.draw(isActive ? activeRegion : region);
-    }
-
-    public Set<Chip> update(EnergyPoint point) {
-        if (isActive) return new HashSet<>();
-        isActive = true;
-        return getOtherPoint(point).update();
+        Chip.textures.draw((link != null && link.isActive) ? activeRegion : region);
     }
 
     private static final Texture.Region
@@ -172,43 +158,16 @@ public class Connection {
             ld_center_active = new Texture.Region(new Point2I(4, 24), new Point2I(4, 93), new Point2I(22, 22)),
             up_center = new Texture.Region(new Point2I(24, 4), new Point2I(0, 51), new Point2I(2, 22)),
             up_center_active = new Texture.Region(new Point2I(24, 4), new Point2I(2, 51), new Point2I(2, 22)),
-
             down_center = new Texture.Region(new Point2I(24, 24), new Point2I(0, 51), new Point2I(2, 22)),
             down_center_active = new Texture.Region(new Point2I(24, 24), new Point2I(2, 51), new Point2I(2, 22)),
-
             left_center = new Texture.Region(new Point2I(4, 24), new Point2I(60, 0), new Point2I(22, 2)),
             left_center_active = new Texture.Region(new Point2I(4, 24), new Point2I(60, 2), new Point2I(22, 2)),
             right_center = new Texture.Region(new Point2I(24, 24), new Point2I(60, 0), new Point2I(22, 2)),
             right_center_active = new Texture.Region(new Point2I(24, 24), new Point2I(60, 2), new Point2I(22, 2));
-
-    public boolean isConnect(PointPosition pointPosition) {
-        return pointPosition == pointPosition1 || pointPosition == pointPosition2;
-    }
-
-    public PointPosition getOther(PointPosition pointPosition) {
-        if (pointPosition == pointPosition1) return pointPosition2;
-        return pointPosition1;
-    }
-
-    public EnergyPoint getPoint(PointPosition position) {
-        if (pointPosition1.equals(position)) return point1;
-        return point2;
-    }
 
     public EnergyPoint getOtherPoint(EnergyPoint point) {
         if (point1 == point) return point2;
         return point1;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        Connection that = (Connection) o;
-        return isActive == that.isActive && pointPosition1 == that.pointPosition1 && pointPosition2 == that.pointPosition2 && Objects.equals(point1, that.point1) && Objects.equals(point2, that.point2) && Objects.equals(region, that.region) && Objects.equals(activeRegion, that.activeRegion);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(pointPosition1, pointPosition2, region, activeRegion);
-    }
 }

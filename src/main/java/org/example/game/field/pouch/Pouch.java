@@ -2,6 +2,7 @@ package org.example.game.field.pouch;
 
 import com.yellog.point.point2.Point2I;
 import org.example.EGL;
+import org.example.Main;
 import org.example.Texture;
 import org.example.game.chip.Chip;
 import org.example.game.chip.connection.Connection;
@@ -35,20 +36,12 @@ public class Pouch {
         for (int y = 0; y < 3; y++) for (int x = 0; x < 3; x++) {
             if (id.getX() != 0 && x == 0) points[y][0] = leftPouch.points[y][2];
             else if (id.getY() != 0 && y == 0) points[0][x] = upPouch.points[2][x];
-            else {
-                points[y][x] = new EnergyPoint(PointPosition.getPosition(new Point2I(x, y)));
-            }
+            else points[y][x] = new EnergyPoint();
         }
     }
 
     public void resetPoints() {
-        for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) {
-            EnergyPoint point = points[x][y];
-            point.link = null;
-            if (point.getMode() == EnergyPoint.Mode.enable) {
-                point.setMode(EnergyPoint.Mode.disable);
-            }
-        }
+        for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) points[x][y].link = null;
     }
 
     public Chip getChip() {
@@ -92,8 +85,8 @@ public class Pouch {
         EGL.drawTexture(Point2I.point0(), Point2I.point0(), new Point2I(50, 50), new Point2I(50, 50), texture);
 
         if (points[0][0] != null) for (int i = 0; i < 9; i++) {
-            EnergyPoint.Mode mode = points[i/3][i%3].getMode();
-            if (mode == EnergyPoint.Mode.alwaysEnable || mode == EnergyPoint.Mode.enable) drawConnector(PointPosition.values()[i]);
+            EnergyPoint point = points[i/3][i%3];
+            if (point == Main.game.manager.getCurrentFiled().input || (point.link != null && point.link.isActive)) drawConnector(PointPosition.values()[i]);
         }
 
         if (chip != null) chip.draw();

@@ -1,7 +1,9 @@
 package org.example.game.field.field;
 
 import com.yellog.point.point2.Point2I;
-import org.example.game.Core;
+import org.example.CoreManager;
+import org.example.EGLHelper;
+import org.example.Main;
 import org.example.game.chip.Chip;
 import org.example.game.chip.LogicChip;
 import org.example.game.chip.connection.Connection;
@@ -17,8 +19,8 @@ public class Field implements Iterable<Pouch> {
 
     protected final List<List<Pouch>> pouch;
 
-    private EnergyPoint input;
-    private EnergyPoint output;
+    public EnergyPoint input;
+    public EnergyPoint output;
 
     private final List<LogicChip> forcedUpdateChips = new ArrayList<>();
 
@@ -74,7 +76,7 @@ public class Field implements Iterable<Pouch> {
     }
 
     protected Point2I getPouchMouseId() {
-        Point2I pos = Core.core.mouseInfo.position;
+        Point2I pos = Main.game.mouseInfo.position;
         Point2I p1 = new Point2I(getPouch(new Point2I(0, 0)).position).add(getPosition());
 
         return new Point2I((pos.getX() - p1.getX()) / (Pouch.width + Pouch.offset), (pos.getY() - p1.getY()) / (Pouch.height + Pouch.offset));
@@ -92,6 +94,20 @@ public class Field implements Iterable<Pouch> {
         chip.up();
         setChip(position, null);
     }
+    
+    public void mouseUpdateRedact() {
+        if (!isMousePositionIn()) return;
+
+        Point2I position = getPouchMouseId();
+        Pouch pouch = getPouch(position);
+        Chip chip = pouch.getChip();
+        if (chip == null) return;
+
+        Main.redactor.setChip(chip);
+        ((CoreManager) EGLHelper.core).setCurrentCore(2);
+        System.out.println(1);
+        
+    }
 
     public boolean dropChip(Chip chip) {
         if (!isMousePositionIn()) return false;
@@ -101,7 +117,7 @@ public class Field implements Iterable<Pouch> {
     }
 
     protected boolean isMousePositionIn() {
-        Point2I pos = Core.core.mouseInfo.position;
+        Point2I pos = Main.game.mouseInfo.position;
         Point2I p1 = new Point2I(getPouch(new Point2I(0, 0)).position).add(getPosition());
         Point2I p2 = new Point2I(getPouch(new Point2I(size(0) - 1, size()-1)).position).add(getPosition()).add(Pouch.width, Pouch.height);
 
@@ -115,23 +131,12 @@ public class Field implements Iterable<Pouch> {
         links.clear();
         links.add(new Link(input, links));
 
-        System.out.println("----------------------");
-        System.out.println(links);
-        System.out.println("----------------------");
-
         for (LogicChip chip : forcedUpdateChips) {
             EnergyPoint ep = chip.output.point1;
             if (ep.link != null) continue;
             Link l = new Link(ep, links);
-//            if (!chip.isMore1())
-                links.add(l);
-
-            System.out.println("----------------------");
-            System.out.println(links);
-            System.out.println("----------------------");
+            links.add(l);
         }
-
-//        System.out.println(links);
 
         for (Link link : links) link.update();
 
@@ -143,20 +148,8 @@ public class Field implements Iterable<Pouch> {
             pouch.resetPoints();
             Chip chip = pouch.getChip();
             if (chip == null) continue;
-            for (Connection connection : chip.getConnections()) {
-                connection.isActive = false;
-                connection.link = null;
-            }
+            for (Connection connection : chip.getConnections()) connection.link = null;
         }
-    }
-
-    public void updateField2() {
-        resetActive2();
-
-        updateChips(input.update());
-        Set<Chip> chips = new HashSet<>();
-        for (Chip chip : forcedUpdateChips) chips.addAll(chip.continueUpdate());
-        updateChips(chips);
     }
 
     private void updateChips(Set<Chip> list) {
@@ -165,16 +158,7 @@ public class Field implements Iterable<Pouch> {
     }
 
     private void updateOutput() {
-        if (output.getMode() == EnergyPoint.Mode.enable) System.out.println("win");
-    }
-
-    private void resetActive2() {
-        for (Pouch pouch : this) {
-            pouch.resetPoints();
-            Chip chip = pouch.getChip();
-            if (chip == null) continue;
-            for (Connection connection : chip.getConnections()) connection.isActive = false;
-        }
+        if (output.link != null && output.link.isActive) System.out.println("win");
     }
 
     public boolean setChip(Point2I position, Chip chip) {
@@ -205,7 +189,6 @@ public class Field implements Iterable<Pouch> {
     private void setInput0(Point2I position, PointPosition pointPosition) {
         Pouch pouch = getPouch(position);
         input = pouch.getPoint(pointPosition);
-        input.setMode(EnergyPoint.Mode.alwaysEnable);
     }
 
     private void setOutput0(Point2I position, PointPosition pointPosition) {
@@ -215,7 +198,6 @@ public class Field implements Iterable<Pouch> {
 
     public void setInput(Point2I position, PointPosition pointPosition) {
         checkPosition(position);
-        input.setMode(EnergyPoint.Mode.disable);
         setInput0(position, pointPosition);
     }
 

@@ -23,7 +23,6 @@ public class InfField extends Field {
         if (chip == null) return;
 
         Factory.copyChip(chip).up();
-//        pouch.setChip(Factory.copyChip(chip));
     }
 
     @Override

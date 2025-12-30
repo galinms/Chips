@@ -1,46 +1,37 @@
 package org.example.game.field.field;
 
+import org.example.Main;
 import org.example.game.chip.LogicChip;
 import org.example.game.chip.connection.Connection;
 import org.example.game.chip.connection.LogicConnection;
 import org.example.game.field.pouch.EnergyPoint;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 public class Link {
 
-    private final List<Connection> connections = new ArrayList<>();
-    private final List<EnergyPoint> inputs = new ArrayList<>();
-    private final List<EnergyPoint> outputs = new ArrayList<>();
+    private final Set<EnergyPoint> inputs = new HashSet<>();
+    private final Set<EnergyPoint> outputs = new HashSet<>();
 
     public Link(EnergyPoint point, List<Link> links) {
         add(point);
-        System.out.println(chips);
         for (LogicChip lc : chips) if (lc.output.link == null) links.add(new Link(lc.output.point1, links));
     }
 
     private final Set<LogicChip> chips = new HashSet<>();
 
     private void add(EnergyPoint point) {
-        if (point.link != null) {
-            System.out.println(1245425346);
-            return;
-        }
-        if (point.getMode() == EnergyPoint.Mode.alwaysEnable) addInput(point);
+        if (point.link != null) return;
+        if (point == Main.game.manager.getCurrentFiled().input) addInput(point);
         else addOutput(point);
 
         for (Connection connection : point.getConnections()) {
             if (connection.link != null) continue;
             connection.link = this;
-            connections.add(connection);
             if (connection instanceof LogicConnection lc) {
-                if (lc.mode == LogicConnection.Mode.output) {
-//                    outputs.remove(lc.point1);
-                    addInput(lc.point1);
-                }
+                if (lc.mode == LogicConnection.Mode.output) addInput(lc.point1);
                 else {
                     addOutput(lc.point1);
                     chips.add(lc.chip);
@@ -54,21 +45,19 @@ public class Link {
 
     private boolean isUpdated = false;
 
+    public boolean isActive = false;
+
     public void update() {
         if (isUpdated) return;
         isUpdated = true;
-        System.out.println(this);
-        boolean isActive = inputs.stream().anyMatch(e -> {
+        isActive = inputs.stream().anyMatch(e -> {
+            if (e == Main.game.manager.getCurrentFiled().input) return true;
             for (Connection c : e.getConnections()) if (c instanceof LogicConnection lc && lc.mode == LogicConnection.Mode.output) {
-                System.out.println("LUL(1): " + lc);
-                lc.chip.updatee();
-                break;
+                lc.chip.updateR();
+                return lc.chip.condition();
             }
-            return e.getMode() == EnergyPoint.Mode.enable || e.getMode() == EnergyPoint.Mode.alwaysEnable;
+            return false;
         });
-        System.out.println("UP(0): " + isActive);
-        for (EnergyPoint point : outputs) if (point.getMode() != EnergyPoint.Mode.alwaysEnable) point.setMode(EnergyPoint.Mode.getMode(isActive));
-        for (Connection connection : connections) connection.isActive = isActive;
 
         for (EnergyPoint point : outputs) for (Connection connection : point.getConnections()) if (connection instanceof LogicConnection lc) {
             lc.chip.update();
@@ -89,6 +78,6 @@ public class Link {
 
     @Override
     public String toString() {
-        return "\ni: " + inputs + "\no: " + outputs + "\nc: " + connections + "\n";
+        return "\ni: " + inputs + "\no: " + outputs + "\n";
     }
 }

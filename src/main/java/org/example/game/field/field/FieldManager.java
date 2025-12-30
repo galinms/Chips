@@ -77,6 +77,9 @@ public class FieldManager {
     public void mouseUpdate() {
         getCurrentFiled().mouseUpdate();
     }
+    public void mouseUpdateRedact() {
+        getCurrentFiled().mouseUpdateRedact();
+    }
 
     public boolean dropChip(Chip chip) {
         return getCurrentFiled().dropChip(chip);

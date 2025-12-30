@@ -1,18 +1,16 @@
 package org.example.game.chip;
 
 import com.yellog.point.point2.Point2I;
-import org.example.game.Core;
+import org.example.Main;
 import org.example.EGL;
 import org.example.Texture;
 import org.example.game.chip.connection.Connection;
 import org.example.game.chip.connection.LogicConnection;
-import org.example.game.field.pouch.EnergyPoint;
 import org.example.game.field.pouch.PointPosition;
+import org.example.game.field.pouch.Pouch;
 import org.lwjgl.opengl.GL11;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 public class LogicChip extends Chip {
 
@@ -63,29 +61,14 @@ public class LogicChip extends Chip {
     }
 
     public void update() {
-        output.isActive = condition();
-        output.point1.setMode(EnergyPoint.Mode.getMode(condition()));
         if (output.point1.link != null) output.point1.link.update();
     }
 
-    public void updatee() {
+    public void updateR() {
         for (Connection connection : connections) if (connection != output && connection.link != null) connection.link.update();
-        System.out.println("UPEE(0): " + condition());
-        System.out.println("UPEE(1): " + output);
-        output.isActive = condition();
-        output.point1.setMode(EnergyPoint.Mode.getMode(condition()));
     }
 
-    public Chip update2() {
-        return this;
-    }
-
-    public Set<Chip> continueUpdate() {
-        if (condition()) return ((LogicConnection) output).update();
-        return new HashSet<>();
-    }
-
-    private boolean condition() {
+    public boolean condition() {
         return switch (mode) {
             case AND -> andCondition();
             case OR -> orCondition();
@@ -96,42 +79,44 @@ public class LogicChip extends Chip {
     }
 
     private boolean orCondition() {
-        for (Connection c : connections) if (c != output && c.isActive) return true;
+        for (Connection c : connections) if (c != output && (c.link != null && c.link.isActive)) return true;
         return false;
     }
 
     private boolean andCondition() {
         boolean b = true;
-        for (Connection c : getConnections()) if (c != output) b = b && c.isActive;
+        for (Connection c : getConnections()) if (c != output) b = b && (c.link != null && c.link.isActive);
         return b;
     }
 
     private boolean xorCondition() {
         int count = 0;
-        for (Connection c : connections) if (c != output && c.isActive) count++;
+        for (Connection c : connections) if (c != output && (c.link != null && c.link.isActive)) count++;
         return count == 1;
     }
 
     private boolean notCondition() {
-        for (Connection c : connections) if (c != output && c.isActive) return false;
+        for (Connection c : connections) if (c != output && (c.link != null && c.link.isActive)) return false;
         return true;
     }
 
     @Override
     public void draw() {
-        if (isUp && !Core.core.mouseInfo.isButtonPress(0)) {
+        if (isUp && !Main.game.mouseInfo.isButtonPress(0)) {
             down();
             return;
         }
 
-        Point2I mouse = new Point2I(Core.core.mouseInfo.position);
+        Point2I mouse = new Point2I(Main.game.mouseInfo.position);
 
         GL11.glPushMatrix();
-        if (isUp) EGL.glTranslated(mouse.sub(w, h));
+        if (isUp) EGL.glTranslated(mouse.sub(Pouch.width / 2, Pouch.height / 2));
+
+        textures.draw();
 
         for (Connection connection : connections) connection.draw();
 
-        Chip.textures.draw(mode.region);
+        textures.draw(mode.region);
 
         GL11.glPopMatrix();
     }
